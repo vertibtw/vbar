@@ -17,6 +17,7 @@
 #include "modules/battery.hpp"
 #include "modules/clock.hpp"
 #include "modules/color_picker.hpp"
+#include "modules/launcher.hpp"
 #include "modules/layout.hpp"
 #include "modules/media.hpp"
 #include "modules/screen_recording.hpp"
@@ -46,6 +47,7 @@ class Bar : public Gtk::Window {
     bar::modules::LayoutBtn *mod_layout_btn = nullptr;
     bar::modules::Systray *mod_systray = nullptr;
     bar::modules::Media *mod_media = nullptr;
+    bar::modules::LauncherButton *mod_launcher = nullptr;
 
     void apply_modules(std::string &, Gtk::Box *, std::shared_ptr<ini>, std::vector<hyprland::Workspace *>);
 

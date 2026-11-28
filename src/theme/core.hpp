@@ -172,13 +172,21 @@ label.rotated {
     padding: 0;
     background: transparent;
     color: var(--foreground_main);
-
 }
 .image_btn {
     padding: 0;
     margin: 0;
     min-width: 0;
     min-height: 0;
+}
+
+.launcher_btn {
+    background: transparent;
+    padding: 0
+    margin: 0;
+    min-width: 0;
+    min-height: 0;
+    color: var(--foreground_main);
 }
 )CSS";
 } // namespace themes

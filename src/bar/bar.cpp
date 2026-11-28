@@ -52,6 +52,9 @@ void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> c
         } else if (mod_name == "media") {
             this->mod_media = Gtk::make_managed<bar::modules::Media>(this->services->mpris);
             box->append(*this->mod_media);
+        } else if (mod_name == "launcher") {
+            this->mod_launcher = Gtk::make_managed<bar::modules::LauncherButton>();
+            box->append(*this->mod_launcher);
         } else {
             lg::warn(std::format("invalid module '{}', skipping", mod_name));
         }
