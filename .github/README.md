@@ -18,3 +18,4 @@ TODO:
   - [ ] context menus
 - [x] media module
 - [ ] proper logging
+- [ ] custom buttons in ini config
