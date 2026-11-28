@@ -161,13 +161,7 @@ label.rotated {
 .battery .unknown {
     color: var(--purple);
 }
-.sr_button {
-    margin: 0;
-    padding: 0;
-    background: transparent;
-    color: var(--foreground_main);
-}
-.cp_button {
+.custom_button {
     margin: 0;
     padding: 0;
     background: transparent;
@@ -178,15 +172,6 @@ label.rotated {
     margin: 0;
     min-width: 0;
     min-height: 0;
-}
-
-.launcher_btn {
-    background: transparent;
-    padding: 0
-    margin: 0;
-    min-width: 0;
-    min-height: 0;
-    color: var(--foreground_main);
 }
 )CSS";
 } // namespace themes

@@ -40,21 +40,29 @@ void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> c
             this->mod_vol_btn =
                 Gtk::make_managed<bar::modules::VolumeButton>(this->mod_vol_win, this->services->volume);
             box->append(*this->mod_vol_btn);
-        } else if (mod_name == "record") {
-            this->mod_sr_btn = Gtk::make_managed<bar::modules::RecordButton>();
-            box->append(*this->mod_sr_btn);
-        } else if (mod_name == "cpicker") {
-            this->mod_cp_btn = Gtk::make_managed<bar::modules::PickerButton>();
-            box->append(*this->mod_cp_btn);
         } else if (mod_name == "systray") {
             this->mod_systray = Gtk::make_managed<bar::modules::Systray>(this->services->tray);
             box->append(*this->mod_systray);
         } else if (mod_name == "media") {
             this->mod_media = Gtk::make_managed<bar::modules::Media>(this->services->mpris);
             box->append(*this->mod_media);
-        } else if (mod_name == "launcher") {
-            this->mod_launcher = Gtk::make_managed<bar::modules::LauncherButton>();
-            box->append(*this->mod_launcher);
+        } else if (mod_name.starts_with('$')) {
+            std::string section = mod_name.substr(1);
+            if (!section.starts_with("custom."))
+                section = "custom." + section;
+
+            if (!conf->contains(section)) {
+                lg::warn(std::format("invalid custom module '{}', skipping", mod_name));
+                continue;
+            }
+
+            auto &custom = (*conf)[section];
+            if (!custom.contains("label") || !custom.contains("exec")) {
+                lg::warn(std::format("custom module '{}' needs label and exec, skipping", mod_name));
+                continue;
+            }
+
+            box->append(*Gtk::make_managed<bar::modules::CustomButton>(custom["label"], custom["exec"]));
         } else {
             lg::warn(std::format("invalid module '{}', skipping", mod_name));
         }

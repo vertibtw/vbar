@@ -16,11 +16,9 @@
 #include "../util/log.hpp"
 #include "modules/battery.hpp"
 #include "modules/clock.hpp"
-#include "modules/color_picker.hpp"
-#include "modules/launcher.hpp"
+#include "modules/custom_button.hpp"
 #include "modules/layout.hpp"
 #include "modules/media.hpp"
-#include "modules/screen_recording.hpp"
 #include "modules/systray.hpp"
 #include "modules/volume/volume_button.hpp"
 #include "modules/volume/volume_window.hpp"
@@ -42,12 +40,9 @@ class Bar : public Gtk::Window {
     bar::modules::Battery *mod_battery = nullptr;
     bar::modules::VolumeButton *mod_vol_btn = nullptr;
     bar::modules::VolumeWindow *mod_vol_win = nullptr;
-    bar::modules::RecordButton *mod_sr_btn = nullptr;
-    bar::modules::PickerButton *mod_cp_btn = nullptr;
     bar::modules::LayoutBtn *mod_layout_btn = nullptr;
     bar::modules::Systray *mod_systray = nullptr;
     bar::modules::Media *mod_media = nullptr;
-    bar::modules::LauncherButton *mod_launcher = nullptr;
 
     void apply_modules(std::string &, Gtk::Box *, std::shared_ptr<ini>, std::vector<hyprland::Workspace *>);
 

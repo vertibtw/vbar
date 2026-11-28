@@ -16,7 +16,8 @@ class ini {
     public:
     static ini parse(std::string);
     std::unordered_map<std::string, std::string> &operator[](std::string key) {
-        if (!(std::find(section_keys.begin(), section_keys.end(), key) != section_keys.end())) {
+        if (std::find(section_keys.begin(), section_keys.end(), key) == section_keys.end() &&
+            !key.starts_with("custom.")) {
             lg::err(std::format("invalid section: '{}'", key));
             std::exit(1);
         }
