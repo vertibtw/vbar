@@ -57,12 +57,14 @@ void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> c
             }
 
             auto &custom = (*conf)[section];
-            if (!custom.contains("label") || !custom.contains("exec")) {
-                lg::warn(std::format("custom module '{}' needs label and exec, skipping", mod_name));
+            if (!custom.contains("label")) {
+                lg::warn(std::format("custom module '{}' needs a label, skipping", mod_name));
                 continue;
             }
 
-            box->append(*Gtk::make_managed<bar::modules::CustomButton>(custom["label"], custom["exec"]));
+            const std::string exec = custom.contains("exec") ? custom["exec"] : "";
+            const std::string type = custom.contains("type") ? custom["type"] : "default";
+            box->append(*Gtk::make_managed<bar::modules::CustomButton>(custom["label"], exec, type));
         } else {
             lg::warn(std::format("invalid module '{}', skipping", mod_name));
         }

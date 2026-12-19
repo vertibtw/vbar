@@ -167,6 +167,15 @@ label.rotated {
     background: transparent;
     color: var(--foreground_main);
 }
+.custom_button.type-default {
+    color: var(--foreground_main);
+}
+.custom_button.type-subtext {
+    color: var(--background_light);
+}
+.custom_button.type-accent {
+    color: var(--purple);
+}
 .image_btn {
     padding: 0;
     margin: 0;

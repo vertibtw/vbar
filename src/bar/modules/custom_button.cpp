@@ -1,12 +1,24 @@
 #include "custom_button.hpp"
 #include <glibmm/spawn.h>
+#include "../../util/log.hpp"
+#include <format>
 
 namespace bar::modules {
-CustomButton::CustomButton(const std::string &label, const std::string &exec) {
+CustomButton::CustomButton(const std::string &label, const std::string &exec, const std::string &type) {
     this->set_label(label);
     this->add_css_class("custom_button");
-    this->signal_clicked().connect([exec]() {
-        Glib::spawn_async("", {"/bin/sh", "-c", exec});
-    });
+
+    if (type == "default" || type == "subtext" || type == "accent") {
+        this->add_css_class("type-" + type);
+    } else {
+        lg::warn(std::format("unknown custom module type '{}', using default", type));
+        this->add_css_class("type-default");
+    }
+
+    if (!exec.empty()) {
+        this->signal_clicked().connect([exec]() {
+            Glib::spawn_async("", {"/bin/sh", "-c", exec});
+        });
+    }
 }
 } // namespace bar::modules
