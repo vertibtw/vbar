@@ -3,13 +3,15 @@
 #include "../bar.hpp"
 
 namespace bar::modules {
-WindowTitle::WindowTitle(std::shared_ptr<hyprland::Ipc> Ipc)
-    : ipc(Ipc) {
+WindowTitle::WindowTitle(std::shared_ptr<hyprland::Ipc> Ipc, bool show_icon)
+    : ipc(Ipc)
+    , show_icon(show_icon) {
     this->set_orientation(bar::orientation);
     this->set_spacing(4);
     this->add_css_class("window_title");
 
-    this->app_icons = this->get_app_icons();
+    if (this->show_icon)
+        this->app_icons = this->get_app_icons();
     std::string app, win_title, raw = ipc->socket1("j/activewindow");
     nlohmann::json j = nlohmann::json::parse(raw);
 
@@ -23,20 +25,22 @@ WindowTitle::WindowTitle(std::shared_ptr<hyprland::Ipc> Ipc)
             win_title = j["title"];
     }
 
-    this->title = Gtk::make_managed<Gtk::Label>();
+    this->title = Gtk::make_managed<RotatedLabel>();
     this->title->set_max_width_chars(30);
     this->title->set_ellipsize(Pango::EllipsizeMode::END);
-
-    if (bar::orientation == Gtk::Orientation::VERTICAL) {
-        this->title->add_css_class("rotated");
-    }
+    this->title->set_rotated(bar::orientation == Gtk::Orientation::VERTICAL);
 
     this->icon = Gtk::make_managed<Gtk::Image>();
 
-    this->append(*this->icon);
+    if (this->show_icon)
+        this->append(*this->icon);
     this->append(*this->title);
 
     this->on_window_title_change(app + "," + win_title);
+}
+
+RotatedLabel *WindowTitle::text_label() const {
+    return this->title;
 }
 
 void WindowTitle::on_window_title_change(std::string new_title) {
@@ -51,14 +55,16 @@ void WindowTitle::on_window_title_change(std::string new_title) {
             c = ' ';
 
     if (app_name.empty()) {
-        this->icon->clear();
+        if (this->show_icon)
+            this->icon->clear();
         this->title->set_text("un sentimiento de vacío"); // so espaniol muchacho
         return;
     }
 
     for (auto &c : app_name)
         c = std::tolower(c);
-    this->icon->set(app_icons[app_name]);
+    if (this->show_icon)
+        this->icon->set(app_icons[app_name]);
     this->title->set_text(win_title);
 }
 

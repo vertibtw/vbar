@@ -81,9 +81,6 @@ inline constexpr std::string_view core = R"CSS(
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     padding: 2px;
 }
-label.rotated {
-    transform: rotate(90deg);
-}
 .left-box {
     margin-left: 10px;
 }

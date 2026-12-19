@@ -1,10 +1,12 @@
 #include "systray.hpp"
 #include "../../services/tray_service.hpp"
+#include "../bar.hpp"
 
 namespace bar::modules {
 
 Systray::Systray(std::shared_ptr<bar::services::TrayService> service)
     : service(service) {
+    this->set_orientation(bar::orientation);
     this->service->changed.connect(sigc::mem_fun(*this, &Systray::rebuild));
     this->rebuild();
 }

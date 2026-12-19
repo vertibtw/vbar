@@ -1,5 +1,6 @@
 #pragma once
 #include "../../ipc/hyprland/ipc.hpp"
+#include "rotated_label.hpp"
 #include <gtkmm.h>
 #include <memory>
 #include <string>
@@ -9,7 +10,7 @@ namespace modules {
 class WindowTitle : public Gtk::Box {
     private:
     Gtk::Image *icon;
-    Gtk::Label *title;
+    RotatedLabel *title;
 
     std::shared_ptr<hyprland::Ipc> ipc;
 
@@ -18,9 +19,13 @@ class WindowTitle : public Gtk::Box {
 
     public:
     void on_window_title_change(std::string); // yes great name
+    RotatedLabel *text_label() const;
 
-    WindowTitle(std::shared_ptr<hyprland::Ipc>);
+    WindowTitle(std::shared_ptr<hyprland::Ipc>, bool show_icon = true);
     ~WindowTitle() = default;
+
+    private:
+    bool show_icon = true;
 };
 } // namespace modules
 } // namespace bar

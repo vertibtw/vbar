@@ -1,5 +1,6 @@
 #include "media.hpp"
 #include "../../services/mpris_service.hpp"
+#include "../bar.hpp"
 
 namespace bar::modules {
 
@@ -19,8 +20,10 @@ static Gtk::Button *image_button(Gtk::Image *&image, const char *icon) {
 
 Media::Media(std::shared_ptr<bar::services::MprisService> service)
     : service(service) {
+    this->set_orientation(bar::orientation);
     this->set_spacing(2);
 
+    this->label->set_rotated(bar::orientation == Gtk::Orientation::VERTICAL);
     this->label->set_ellipsize(Pango::EllipsizeMode::END);
     this->label->set_max_width_chars(40);
     this->label->set_margin_start(4);
@@ -43,6 +46,10 @@ Media::Media(std::shared_ptr<bar::services::MprisService> service)
 
     this->service->changed.connect(sigc::mem_fun(*this, &Media::update));
     this->update();
+}
+
+RotatedLabel *Media::text_label() const {
+    return this->label;
 }
 
 void Media::update() {

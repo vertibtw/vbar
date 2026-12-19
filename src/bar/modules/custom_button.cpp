@@ -4,8 +4,11 @@
 #include <format>
 
 namespace bar::modules {
-CustomButton::CustomButton(const std::string &label, const std::string &exec, const std::string &type) {
-    this->set_label(label);
+CustomButton::CustomButton(const std::string &label, const std::string &exec, const std::string &type, bool rotate) {
+    this->text = Gtk::make_managed<RotatedLabel>(label);
+    this->text->set_ellipsize(Pango::EllipsizeMode::END);
+    this->text->set_rotated(rotate);
+    this->set_child(*this->text);
     this->add_css_class("custom_button");
 
     if (type == "default" || type == "subtext" || type == "accent") {
@@ -20,5 +23,9 @@ CustomButton::CustomButton(const std::string &label, const std::string &exec, co
             Glib::spawn_async("", {"/bin/sh", "-c", exec});
         });
     }
+}
+
+RotatedLabel *CustomButton::text_label() const {
+    return this->text;
 }
 } // namespace bar::modules

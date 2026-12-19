@@ -1,12 +1,19 @@
 #include "bar.hpp"
 #include "modules/layout.hpp"
 #include "modules/workspace.hpp"
+#include <algorithm>
 #include <glib-unix.h>
 #include <print>
 
 namespace bar {
 void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> conf,
                         std::vector<hyprland::Workspace *> initial_ws) {
+    auto append_module = [&](Gtk::Widget &widget) {
+        if (bar::orientation == Gtk::Orientation::VERTICAL)
+            widget.set_halign(Gtk::Align::CENTER);
+        box->append(widget);
+    };
+
     for (const auto &sub : list | std::views::split(',')) {
         std::string mod_name(sub.begin(), sub.end());
         if (mod_name.empty())
@@ -16,36 +23,49 @@ void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> c
         if (mod_name == "workspaces") {
             std::string type;
             // the validity of this is checked before
-            if (conf->contains("bar", "ws-indicator-type")) {
-                type = (*conf)["bar"]["ws-indicator-type"];
+            if (conf->contains("workspaces", "ws-indicator-type")) {
+                type = (*conf)["workspaces"]["ws-indicator-type"];
             } else {
                 type = "id";
             }
             this->mod_workspaces = Gtk::make_managed<bar::modules::Workspaces>(initial_ws, type);
-            box->append(*this->mod_workspaces);
+            append_module(*this->mod_workspaces);
         } else if (mod_name == "layout") {
             this->mod_layout_btn = Gtk::make_managed<bar::modules::LayoutBtn>(initial_ws, this->ipc);
-            box->append(*this->mod_layout_btn);
+            append_module(*this->mod_layout_btn);
         } else if (mod_name == "title") {
-            this->mod_window_title = Gtk::make_managed<bar::modules::WindowTitle>(this->ipc);
-            box->append(*this->mod_window_title);
+            bool show_icon = true;
+            if (conf->contains("title", "icon")) {
+                const auto &value = (*conf)["title"]["icon"];
+                if (value == "true") {
+                    show_icon = true;
+                } else if (value == "false") {
+                    show_icon = false;
+                } else {
+                    lg::warn(std::format("invalid title icon value '{}', using true", value));
+                }
+            }
+            this->mod_window_title = Gtk::make_managed<bar::modules::WindowTitle>(this->ipc, show_icon);
+            append_module(*this->mod_window_title);
+            this->register_text_label(this->mod_window_title->text_label());
         } else if (mod_name == "clock") {
             this->mod_clock = Gtk::make_managed<bar::modules::Clock>();
-            box->append(*this->mod_clock);
+            append_module(*this->mod_clock);
         } else if (mod_name == "battery") {
             this->mod_battery = Gtk::make_managed<bar::modules::Battery>();
-            box->append(*this->mod_battery);
+            append_module(*this->mod_battery);
         } else if (mod_name == "volume") {
             this->mod_vol_win = Gtk::make_managed<bar::modules::VolumeWindow>(this->services->volume);
             this->mod_vol_btn =
                 Gtk::make_managed<bar::modules::VolumeButton>(this->mod_vol_win, this->services->volume);
-            box->append(*this->mod_vol_btn);
+            append_module(*this->mod_vol_btn);
         } else if (mod_name == "systray") {
             this->mod_systray = Gtk::make_managed<bar::modules::Systray>(this->services->tray);
-            box->append(*this->mod_systray);
+            append_module(*this->mod_systray);
         } else if (mod_name == "media") {
             this->mod_media = Gtk::make_managed<bar::modules::Media>(this->services->mpris);
-            box->append(*this->mod_media);
+            append_module(*this->mod_media);
+            this->register_text_label(this->mod_media->text_label());
         } else if (mod_name.starts_with('$')) {
             std::string section = mod_name.substr(1);
             if (!section.starts_with("custom."))
@@ -62,12 +82,91 @@ void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> c
                 continue;
             }
 
+            bool rotate = false;
+            if (custom.contains("rotate")) {
+                if (custom["rotate"] == "true") {
+                    rotate = true;
+                } else if (custom["rotate"] != "false") {
+                    lg::warn(std::format("invalid rotate value '{}' for custom module '{}', using false",
+                                         custom["rotate"], mod_name));
+                }
+            }
+            if (bar::orientation != Gtk::Orientation::VERTICAL)
+                rotate = false;
+
             const std::string exec = custom.contains("exec") ? custom["exec"] : "";
             const std::string type = custom.contains("type") ? custom["type"] : "default";
-            box->append(*Gtk::make_managed<bar::modules::CustomButton>(custom["label"], exec, type));
+            auto *button = Gtk::make_managed<bar::modules::CustomButton>(custom["label"], exec, type, rotate);
+            append_module(*button);
+            this->register_text_label(button->text_label());
         } else {
             lg::warn(std::format("invalid module '{}', skipping", mod_name));
         }
+    }
+}
+
+void Bar::register_text_label(bar::modules::RotatedLabel *label) {
+    if (!label)
+        return;
+    this->text_labels.push_back(label);
+    label->text_changed.connect([this]() {
+        if (this->get_mapped())
+            this->update_text_caps();
+    });
+}
+
+void Bar::update_text_caps() {
+    if (this->available_length <= 0 || this->text_labels.empty())
+        return;
+
+    for (auto *label : this->text_labels)
+        label->set_max_text_length(-1);
+
+    int total = 0;
+    for (auto *box : {this->l_box, this->c_box, this->r_box}) {
+        int minimum = 0;
+        int natural = 0;
+        int minimum_baseline = -1;
+        int natural_baseline = -1;
+        box->measure(bar::orientation, -1, minimum, natural, minimum_baseline, natural_baseline);
+        total += natural;
+    }
+
+    const int overflow = total - this->available_length;
+    if (overflow <= 0)
+        return;
+
+    const bool vertical = bar::orientation == Gtk::Orientation::VERTICAL;
+    struct TextItem {
+        bar::modules::RotatedLabel *label;
+        int length;
+    };
+    std::vector<TextItem> items;
+    int total_text = 0;
+    for (auto *label : this->text_labels) {
+        if (label->is_rotated() != vertical)
+            continue;
+        const int length = label->get_natural_text_length();
+        if (length <= 0)
+            continue;
+        items.push_back({label, length});
+        total_text += length;
+    }
+    if (items.empty())
+        return;
+
+    int remaining = std::max(0, total_text - overflow);
+    std::sort(items.begin(), items.end(), [](const auto &a, const auto &b) { return a.length < b.length; });
+
+    for (size_t i = 0; i < items.size(); ++i) {
+        const int cap = remaining / static_cast<int>(items.size() - i);
+        if (items[i].length <= cap) {
+            remaining -= items[i].length;
+            continue;
+        }
+        for (size_t j = i; j < items.size(); ++j)
+            items[j].label->set_max_text_length(cap);
+        break;
     }
 }
 
@@ -209,13 +308,32 @@ Bar::Bar(std::shared_ptr<ini> conf, std::shared_ptr<hyprland::Ipc> ipc, std::sha
     }
 #undef ASSERT_INT
 
+    GdkRectangle geometry;
+    gdk_monitor_get_geometry(this->monitor, &geometry);
+    int length = bar::orientation == Gtk::Orientation::HORIZONTAL ? geometry.width : geometry.height;
+    auto subtract_margin = [&](const char *key) {
+        if ((*conf).contains("bar", key))
+            length -= std::stoi((*conf)["bar"][key]);
+    };
+    if (bar::orientation == Gtk::Orientation::HORIZONTAL) {
+        subtract_margin("margin-left");
+        subtract_margin("margin-right");
+    } else {
+        subtract_margin("margin-top");
+        subtract_margin("margin-bottom");
+    }
+    this->available_length = std::max(0, length - 4); // bar CSS padding
+
     auto main_box = Gtk::make_managed<Gtk::CenterBox>();
     main_box->set_expand(true);
     this->set_child(*main_box);
 
-    auto l_box = Gtk::make_managed<Gtk::Box>();
-    auto c_box = Gtk::make_managed<Gtk::Box>();
-    auto r_box = Gtk::make_managed<Gtk::Box>();
+    this->l_box = Gtk::make_managed<Gtk::Box>();
+    this->c_box = Gtk::make_managed<Gtk::Box>();
+    this->r_box = Gtk::make_managed<Gtk::Box>();
+    auto *l_box = this->l_box;
+    auto *c_box = this->c_box;
+    auto *r_box = this->r_box;
 
     // default
     l_box->set_spacing(6);
@@ -257,5 +375,7 @@ Bar::Bar(std::shared_ptr<ini> conf, std::shared_ptr<hyprland::Ipc> ipc, std::sha
     l_box->set_orientation(bar::orientation);
     c_box->set_orientation(bar::orientation);
     r_box->set_orientation(bar::orientation);
+
+    this->signal_map().connect([this]() { this->update_text_caps(); });
 }
 } // namespace bar

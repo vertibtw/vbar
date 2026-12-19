@@ -11,7 +11,8 @@
 class ini {
     private:
     std::unordered_map<std::string, std::unordered_map<std::string, std::string>> conf;
-    std::vector<std::string> section_keys = {"", "bar"};
+    std::vector<std::string> section_keys = {"",   "bar",     "workspaces", "layout", "title",
+                                             "clock", "battery", "volume",   "systray", "media"};
 
     public:
     static ini parse(std::string);

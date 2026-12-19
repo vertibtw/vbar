@@ -1,4 +1,5 @@
 #pragma once
+#include "rotated_label.hpp"
 #include <gtkmm.h>
 #include <memory>
 
@@ -11,10 +12,11 @@ class Media : public Gtk::Box {
     public:
     explicit Media(std::shared_ptr<bar::services::MprisService>);
     ~Media() = default;
+    RotatedLabel *text_label() const;
 
     private:
     std::shared_ptr<bar::services::MprisService> service;
-    Gtk::Label *label = Gtk::make_managed<Gtk::Label>();
+    RotatedLabel *label = Gtk::make_managed<RotatedLabel>();
     Gtk::Button *previous_btn = nullptr;
     Gtk::Button *play_btn = nullptr;
     Gtk::Button *next_btn = nullptr;

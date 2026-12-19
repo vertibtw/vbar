@@ -44,7 +44,15 @@ class Bar : public Gtk::Window {
     bar::modules::Systray *mod_systray = nullptr;
     bar::modules::Media *mod_media = nullptr;
 
+    std::vector<bar::modules::RotatedLabel *> text_labels;
+    Gtk::Box *l_box = nullptr;
+    Gtk::Box *c_box = nullptr;
+    Gtk::Box *r_box = nullptr;
+    int available_length = 0;
+
     void apply_modules(std::string &, Gtk::Box *, std::shared_ptr<ini>, std::vector<hyprland::Workspace *>);
+    void register_text_label(bar::modules::RotatedLabel *);
+    void update_text_caps();
 
     public:
     GdkMonitor *monitor;

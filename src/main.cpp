@@ -67,13 +67,14 @@ int main(int argc, char **argv) {
         css_buf = std::format("{}\n{}", themes::catppuccin::mocha, themes::core);
     }
 
-    if (conf->contains("bar", "ws-indicator-type")) {
-        if ((*conf)["bar"]["ws-indicator-type"] == "id")
+    if (conf->contains("workspaces", "ws-indicator-type")) {
+        const std::string ws_type = (*conf)["workspaces"]["ws-indicator-type"];
+        if (ws_type == "id")
             css_buf = std::format("{}\n{}", themes::id_ws, css_buf);
-        else if ((*conf)["bar"]["ws-indicator-type"] == "pill")
+        else if (ws_type == "pill")
             css_buf = std::format("{}\n{}", themes::pill_ws, css_buf);
         else {
-            lg::err(std::format("invalid workspace indicator type: '{}'", (*conf)["bar"]["ws-indicator-type"]));
+            lg::err(std::format("invalid workspace indicator type: '{}'", ws_type));
             std::exit(EXIT_FAILURE);
         }
     } else {
