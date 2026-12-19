@@ -51,9 +51,15 @@ void Media::update() {
     if (!state.available)
         return;
 
-    Glib::ustring text = state.title;
-    if (!state.artist.empty())
-        text = state.artist + " - " + state.title;
+    Glib::ustring text;
+    for (gunichar c : state.title)
+        text += (c == '\n' || c == '\r') ? ' ' : c;
+    if (!state.artist.empty()) {
+        Glib::ustring artist;
+        for (gunichar c : state.artist)
+            artist += (c == '\n' || c == '\r') ? ' ' : c;
+        text = artist + " - " + text;
+    }
 
     this->label->set_text(text.empty() ? "Unknown" : text);
     this->previous_btn->set_sensitive(state.can_previous);

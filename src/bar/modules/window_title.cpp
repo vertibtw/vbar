@@ -46,6 +46,10 @@ void WindowTitle::on_window_title_change(std::string new_title) {
     std::string app_name = new_title.substr(0, pos);
     std::string win_title = new_title.substr(pos + 1);
 
+    for (auto &c : win_title)
+        if (c == '\n' || c == '\r')
+            c = ' ';
+
     if (app_name.empty()) {
         this->icon->clear();
         this->title->set_text("un sentimiento de vacío"); // so espaniol muchacho
