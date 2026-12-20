@@ -15,7 +15,7 @@ static Gtk::Button *icon_button(Gtk::Label &label) {
     return button;
 }
 
-Media::Media(std::shared_ptr<bar::services::MprisService> service)
+Media::Media(Gtk::Popover *popover, std::shared_ptr<bar::services::MprisService> service)
     : service(service) {
     this->set_orientation(bar::orientation);
     this->set_spacing(2);
@@ -26,6 +26,22 @@ Media::Media(std::shared_ptr<bar::services::MprisService> service)
     this->label->set_max_width_chars(40);
     this->label->set_margin_start(4);
     this->label->set_margin_end(4);
+
+    // Parent the popover to the module and open it from a click on the text, so the
+    // label keeps its original size instead of inheriting a button's padding.
+    this->popover = popover;
+    if (this->popover)
+        this->popover->set_parent(*this);
+    auto click = Gtk::GestureClick::create();
+    click->signal_pressed().connect([this](int, double, double) {
+        if (!this->popover)
+            return;
+        if (this->popover->get_visible())
+            this->popover->popdown();
+        else
+            this->popover->popup();
+    });
+    this->label->add_controller(click);
 
     auto *previous_label = Gtk::make_managed<Gtk::Label>("\uF048");
     this->play_label = Gtk::make_managed<Gtk::Label>("\uF04B");

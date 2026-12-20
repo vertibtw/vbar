@@ -10,13 +10,14 @@ class MprisService;
 namespace bar::modules {
 class Media : public Gtk::Box {
     public:
-    explicit Media(std::shared_ptr<bar::services::MprisService>);
+    Media(Gtk::Popover *, std::shared_ptr<bar::services::MprisService>);
     ~Media() = default;
     RotatedLabel *text_label() const;
 
     private:
     std::shared_ptr<bar::services::MprisService> service;
     RotatedLabel *label = Gtk::make_managed<RotatedLabel>();
+    Gtk::Popover *popover = nullptr;
     Gtk::Button *previous_btn = nullptr;
     Gtk::Button *play_btn = nullptr;
     Gtk::Button *next_btn = nullptr;

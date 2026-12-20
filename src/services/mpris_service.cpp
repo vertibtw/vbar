@@ -51,9 +51,12 @@ void MprisService::refresh_players() {
     if (selected != this->player_name || !this->player) {
         this->player_name = selected;
         this->player.reset();
+        this->properties.reset();
         if (!selected.empty()) {
             this->player = dbus::proxy(selected, "/org/mpris/MediaPlayer2", "org.mpris.MediaPlayer2.Player",
                                        Gio::DBus::ProxyFlags::DO_NOT_AUTO_START);
+            this->properties = dbus::proxy(selected, "/org/mpris/MediaPlayer2", "org.freedesktop.DBus.Properties",
+                                           Gio::DBus::ProxyFlags::DO_NOT_AUTO_START);
             if (this->player) {
                 this->player->signal_properties_changed().connect(
                     [this](const auto &, const auto &) { this->update(); });
@@ -79,6 +82,18 @@ void MprisService::update() {
             const gchar *title = nullptr;
             if (g_variant_lookup(metadata.gobj(), "xesam:title", "&s", &title) && title)
                 this->current.title = title;
+
+            const gchar *album = nullptr;
+            if (g_variant_lookup(metadata.gobj(), "xesam:album", "&s", &album) && album)
+                this->current.album = album;
+
+            const gchar *art_url = nullptr;
+            if (g_variant_lookup(metadata.gobj(), "mpris:artUrl", "&s", &art_url) && art_url)
+                this->current.art_url = art_url;
+
+            int64_t length = 0;
+            if (g_variant_lookup(metadata.gobj(), "mpris:length", "x", &length))
+                this->current.length_us = length;
 
             GVariant *artists = g_variant_lookup_value(metadata.gobj(), "xesam:artist", G_VARIANT_TYPE_STRING_ARRAY);
             if (artists) {
@@ -123,6 +138,29 @@ bool MprisService::get_bool(const char *property) const {
     if (!value.gobj() || !g_variant_is_of_type(value.gobj(), G_VARIANT_TYPE_BOOLEAN))
         return false;
     return g_variant_get_boolean(value.gobj());
+}
+
+int64_t MprisService::position() const {
+    if (!this->properties)
+        return 0;
+
+    try {
+        auto result = this->properties->call_sync(
+            "Get", Glib::VariantContainerBase::create_tuple(
+                       {Glib::Variant<Glib::ustring>::create("org.mpris.MediaPlayer2.Player"),
+                        Glib::Variant<Glib::ustring>::create("Position")}));
+
+        Glib::VariantBase value = result.get_child(0);
+        if (!value.gobj() || !g_variant_is_of_type(value.gobj(), G_VARIANT_TYPE_VARIANT))
+            return 0;
+
+        GVariant *inner = g_variant_get_variant(value.gobj());
+        int64_t position = g_variant_is_of_type(inner, G_VARIANT_TYPE_INT64) ? g_variant_get_int64(inner) : 0;
+        g_variant_unref(inner);
+        return position;
+    } catch (const Glib::Error &) {
+        return 0;
+    }
 }
 
 void MprisService::play_pause() {

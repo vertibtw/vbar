@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <giomm.h>
 #include <sigc++/sigc++.h>
 
@@ -11,6 +12,9 @@ struct MediaState {
     bool can_previous = false;
     Glib::ustring title;
     Glib::ustring artist;
+    Glib::ustring album;
+    Glib::ustring art_url;
+    int64_t length_us = 0;
 };
 
 class MprisService {
@@ -25,11 +29,14 @@ class MprisService {
     void next();
     void previous();
 
+    int64_t position() const;
+
     sigc::signal<void()> changed;
 
     private:
     Glib::RefPtr<Gio::DBus::Proxy> bus;
     Glib::RefPtr<Gio::DBus::Proxy> player;
+    Glib::RefPtr<Gio::DBus::Proxy> properties;
     Glib::ustring player_name;
     MediaState current;
 

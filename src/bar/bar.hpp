@@ -19,6 +19,7 @@
 #include "modules/custom_button.hpp"
 #include "modules/layout.hpp"
 #include "modules/media.hpp"
+#include "modules/media_window.hpp"
 #include "modules/systray.hpp"
 #include "modules/volume/volume_button.hpp"
 #include "modules/volume/volume_window.hpp"
@@ -43,6 +44,7 @@ class Bar : public Gtk::Window {
     bar::modules::LayoutBtn *mod_layout_btn = nullptr;
     bar::modules::Systray *mod_systray = nullptr;
     bar::modules::Media *mod_media = nullptr;
+    bar::modules::MediaWindow *mod_media_win = nullptr;
 
     std::vector<bar::modules::RotatedLabel *> text_labels;
     Gtk::Box *l_box = nullptr;

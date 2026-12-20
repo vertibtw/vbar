@@ -63,7 +63,9 @@ void Bar::apply_modules(std::string &list, Gtk::Box *box, std::shared_ptr<ini> c
             this->mod_systray = Gtk::make_managed<bar::modules::Systray>(this->services->tray);
             append_module(*this->mod_systray);
         } else if (mod_name == "media") {
-            this->mod_media = Gtk::make_managed<bar::modules::Media>(this->services->mpris);
+            this->mod_media_win = Gtk::make_managed<bar::modules::MediaWindow>(this->services->mpris);
+            this->mod_media =
+                Gtk::make_managed<bar::modules::Media>(this->mod_media_win, this->services->mpris);
             append_module(*this->mod_media);
             this->register_text_label(this->mod_media->text_label());
         } else if (mod_name.starts_with('$')) {
