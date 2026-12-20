@@ -89,6 +89,19 @@ int main(int argc, char **argv) {
         css_buf = std::format(".bar {{ border-radius: {}px; }}\n{}", r, css_buf);
     }
 
+    std::string fonts = "Scientifica";
+    if (conf->contains("", "fonts"))
+        fonts = (*conf)[""]["fonts"];
+    else if (conf->contains("", "font"))
+        fonts = (*conf)[""]["font"];
+
+    int font_size = 15;
+    if (conf->contains("", "font-size"))
+        font_size = std::stoi((*conf)[""]["font-size"]);
+
+    css_buf = std::format("{}\n* {{\n    font-family: {};\n    font-size: {}px;\n}}\n", css_buf, fonts,
+                          font_size);
+
     auto app = Gtk::Application::create("v.bar");
 
     auto ipc = std::make_shared<hyprland::Ipc>();

@@ -5,15 +5,12 @@
 namespace bar::modules {
 
 // should probably move this to util later
-static Gtk::Button *image_button(Gtk::Image *&image, const char *icon) {
+static Gtk::Button *icon_button(Gtk::Label &label) {
     auto *button = Gtk::make_managed<Gtk::Button>();
 
     button->add_css_class("image_btn");
     button->set_has_frame(false);
-    image = Gtk::make_managed<Gtk::Image>();
-    image->set_from_icon_name(icon);
-    image->set_pixel_size(16);
-    button->set_child(*image);
+    button->set_child(label);
 
     return button;
 }
@@ -30,11 +27,12 @@ Media::Media(std::shared_ptr<bar::services::MprisService> service)
     this->label->set_margin_start(4);
     this->label->set_margin_end(4);
 
-    Gtk::Image *previous_image = nullptr;
-    Gtk::Image *next_image = nullptr;
-    this->previous_btn = image_button(previous_image, "media-skip-backward-symbolic");
-    this->play_btn = image_button(this->play_image, "media-playback-start-symbolic");
-    this->next_btn = image_button(next_image, "media-skip-forward-symbolic");
+    auto *previous_label = Gtk::make_managed<Gtk::Label>("\uF048");
+    this->play_label = Gtk::make_managed<Gtk::Label>("\uF04B");
+    auto *next_label = Gtk::make_managed<Gtk::Label>("\uF051");
+    this->previous_btn = icon_button(*previous_label);
+    this->play_btn = icon_button(*this->play_label);
+    this->next_btn = icon_button(*next_label);
 
     this->append(*this->previous_btn);
     this->append(*this->play_btn);
@@ -72,8 +70,7 @@ void Media::update() {
     this->label->set_text(text.empty() ? "Unknown" : text);
     this->previous_btn->set_sensitive(state.can_previous);
     this->next_btn->set_sensitive(state.can_next);
-    this->play_image->set_from_icon_name(state.playing ? "media-playback-pause-symbolic"
-                                                       : "media-playback-start-symbolic");
+    this->play_label->set_text(state.playing ? "\uF04C" : "\uF04B");
 }
 
 } // namespace bar::modules

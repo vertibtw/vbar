@@ -20,7 +20,7 @@ class Media : public Gtk::Box {
     Gtk::Button *previous_btn = nullptr;
     Gtk::Button *play_btn = nullptr;
     Gtk::Button *next_btn = nullptr;
-    Gtk::Image *play_image = nullptr;
+    Gtk::Label *play_label = nullptr;
 
     void update();
 };

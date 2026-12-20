@@ -71,8 +71,6 @@ inline constexpr std::string_view id_ws = R"CSS(
 
 inline constexpr std::string_view core = R"CSS(
 * {
-    font-family: 'Scientifica';
-    font-size: 15px;
     font-weight: bold;
 }
 .bar {
