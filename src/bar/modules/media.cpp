@@ -22,6 +22,7 @@ Media::Media(std::shared_ptr<bar::services::MprisService> service)
     : service(service) {
     this->set_orientation(bar::orientation);
     this->set_spacing(2);
+    this->add_css_class("media");
 
     this->label->set_rotated(bar::orientation == Gtk::Orientation::VERTICAL);
     this->label->set_ellipsize(Pango::EllipsizeMode::END);

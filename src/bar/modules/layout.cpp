@@ -57,6 +57,7 @@ LayoutBtn::LayoutBtn(std::vector<hyprland::Workspace *> ws, std::shared_ptr<hypr
         }
     });
     this->add_controller(click);
+    this->add_css_class("volume_button");
 }
 
 } // namespace bar::modules

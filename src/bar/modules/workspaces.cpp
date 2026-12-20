@@ -1,6 +1,7 @@
 #include "workspaces.hpp"
 #include "../bar.hpp"
 #include "workspace.hpp"
+#include <map>
 
 void bar::modules::Workspaces::change_active_ws(int ws_id) {
     for (auto workspace : this->workspaces) {
@@ -53,9 +54,19 @@ bar::modules::Workspaces::Workspaces(std::vector<hyprland::Workspace *> ws, std:
     else
         this->set_halign(Gtk::Align::CENTER);
 
+    // no I am not writing actual logic for this
+    const std::map<int, std::string> roman_numerals = {
+        {1, "I"}, {2, "II"}, {3, "III"}, {4, "IV"}, {5, "V"}, {6, "VI"}, {7, "VII"}, {8, "VIII"}, {9, "IX"}, {10, "X"},
+    };
+
     for (const auto &workspace : this->workspaces) {
         if (this->indicator_type == "id") {
             auto l = Gtk::make_managed<Gtk::Label>(std::to_string(workspace->id));
+            workspace->append(*l);
+        } else if (this->indicator_type == "roman") {
+            auto it = roman_numerals.find(workspace->id);
+            auto l =
+                Gtk::make_managed<Gtk::Label>(it != roman_numerals.end() ? it->second : std::to_string(workspace->id));
             workspace->append(*l);
         }
         this->append(*workspace);

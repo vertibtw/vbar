@@ -137,6 +137,9 @@ inline constexpr std::string_view core = R"CSS(
 .window_title label {
     color: var(--foreground_main);
 }
+.media label {
+    color: var(--foreground_main);
+}
 .battery label {
     color: var(--foreground_main);
 }

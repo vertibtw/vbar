@@ -69,7 +69,7 @@ int main(int argc, char **argv) {
 
     if (conf->contains("workspaces", "ws-indicator-type")) {
         const std::string ws_type = (*conf)["workspaces"]["ws-indicator-type"];
-        if (ws_type == "id")
+        if (ws_type == "id" || ws_type == "roman")
             css_buf = std::format("{}\n{}", themes::id_ws, css_buf);
         else if (ws_type == "pill")
             css_buf = std::format("{}\n{}", themes::pill_ws, css_buf);
